@@ -154,20 +154,9 @@ fun Game(viewModel: GameViewModel) {
             Text("Area covered: $areaCovered%")
         }
 
-        val control = remember { platformControls() }
-        when(control) {
-            Control.CURSOR -> CursorJoystick(Modifier.fillMaxSize()) { angle ->
-                viewModel.sendAngle(Angle(angle))
-            }
-
-            Control.JOYSTICK -> Joystick(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(32.dp)
-            ) { angle ->
-                if (angle == -1f) viewModel.sendStopRotation()
-                else viewModel.sendAngle(Angle(angle))
-            }
+        PlatformControls { angle ->
+            if (angle == -1f) viewModel.sendStopRotation()
+            else viewModel.sendAngle(Angle(angle))
         }
     }
 }

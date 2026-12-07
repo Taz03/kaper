@@ -1,7 +1,7 @@
 package live.kaper
 
-enum class Control {
-    CURSOR, JOYSTICK
-}
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.runtime.Composable
 
-expect fun platformControls(): Control
+@Composable
+expect fun BoxScope.PlatformControls(onMove: (angleDegree: Float) -> Unit)

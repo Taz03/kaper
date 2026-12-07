@@ -385,10 +385,10 @@ class Game {
                         val currentListCopy = currentList.apply { if (isClockwise(this)) reverse() }.toList()
                         body[uuid] = integratePathIntoShape(body[uuid]!!, currentListCopy)
 
+                        bodyUpdates[uuid] = body[uuid]!!.toList()
+
                         currentList = null
                     }
-
-                    bodyUpdates[uuid] = body[uuid]!!.toList()
                 }
             }
 

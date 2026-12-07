@@ -1,3 +1,7 @@
 package live.kaper
 
-actual fun platformControls(): Control = Control.CURSOR
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.runtime.Composable
+
+@Composable
+actual fun BoxScope.PlatformControls(onMove: (Float) -> Unit) = CursorJoystick(onMove = onMove)
