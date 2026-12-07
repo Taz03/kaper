@@ -17,6 +17,9 @@ Kaper is a realtime multiplayer PvP game built using Kotlin Multiplatform. Your 
 - 100% Kotlin — KMP/CMP
 - Fully Open source, both frontend and the backend
 
+### Video Demo
+[5 mintue screencast to demo the functionality](https://drive.google.com/file/d/12u0V_POwSMhfOQDC9m7wP_-h85IaNFg7/view?usp=sharing)
+
 ## Technical Details
 **KMP Targets: Android, iOS, Desktop, Web, Server**
 
