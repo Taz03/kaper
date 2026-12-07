@@ -67,7 +67,7 @@ Run the desktop target using Android Studio.
 ### Start the Game
 Enter your name and choose a color.
 
-Enter the server address if local hosted then it'll be `ws://<private ip>:8080` or if using cloudflare tunnel enter the url given by cloudflare tunnel.
+Enter the server address if local hosted then it'll be `ws://<private ip>:8080` or if using cloudflare tunnel enter the url given by cloudflare tunnel replacing `https` with `wss`.
 <br>
 Press "Test Ping" to test your network latency and make sure it is connecting to the server properly.
 
