@@ -85,11 +85,25 @@ class Game {
                 offsets.add(Offset(x, y))
             }
 
-            return offsets
+            return offsets.toList()
+        }
+
+        fun calculatePolygonArea(vertices: List<Offset>): Float {
+            var sum = 0f
+            val n = vertices.size
+
+            for (i in vertices.indices) {
+                val current = vertices[i]
+                val next = vertices[(i + 1) % n]
+
+                sum += (current.x * next.y) - (next.x * current.y)
+            }
+
+            return abs(sum) / 2f
         }
 
         private fun integratePathIntoShape(shape: List<Offset>, path: List<Offset>): List<Offset> {
-            if (shape.isEmpty() || path.isEmpty()) return shape
+            if (shape.size < 5 || path.size < 3) return shape
 
             val pathStart = path.first()
             val pathEnd = path.last()
@@ -223,6 +237,7 @@ class Game {
     private val livePath: MutableMap<Uuid, MutableList<Offset>> = mutableMapOf()
 
     private val desiredAngle = ConcurrentHashMap<Uuid, Angle>()
+    private val bodyArea: MutableMap<Uuid, Float> = mutableMapOf()
 
     // New players or removed players will be stored here until the next tick clears them
     private val newPlayer = mutableListOf<Uuid>()
@@ -287,6 +302,7 @@ class Game {
         livePath[uuid] = mutableListOf()
 
         desiredAngle[uuid] = playerAngle
+        bodyArea[uuid] = calculatePolygonArea(body[uuid]!!)
 
         // Set data last so it doesn't go in update loop until everything else is initialized
         data[uuid] = player
@@ -349,7 +365,7 @@ class Game {
 
         for (player in data.keys) {
             val playerPosition = position[player]!!
-            val currentBody = body[player]!!
+            val currentBody = body[player]!!.toList()
             val isPlayerInBody = playerPosition.isPointInPolygon(currentBody)
 
             val playerLivePath = livePath[player]!!
@@ -362,8 +378,8 @@ class Game {
                 continue
             }
 
-            val pathCopy = playerLivePath.toMutableList()
-                .apply { if (!isClockwise(this)) reverse() }
+            val pathCopy = playerLivePath.toList()
+            val pathCopyReversed = pathCopy.reversed()
             playerLivePath.clear()
 
             val entersPlayers = body.filterValues { bodyOffsets -> pathCopy.any { it.isPointInPolygon(bodyOffsets) } }
@@ -392,7 +408,19 @@ class Game {
                 }
             }
 
-            body[player] = integratePathIntoShape(currentBody, pathCopy)
+            val pathIntegratedBody = integratePathIntoShape(currentBody, pathCopy)
+            val pathIntegratedBodyArea = calculatePolygonArea(pathIntegratedBody)
+            val reversePathIntegratedBody = integratePathIntoShape(currentBody, pathCopyReversed)
+            val reversePathIntegratedBodyArea = calculatePolygonArea(reversePathIntegratedBody)
+
+            if (pathIntegratedBodyArea >= reversePathIntegratedBodyArea) {
+                body[player] = pathIntegratedBody
+                bodyArea[player] = pathIntegratedBodyArea
+            } else {
+                body[player] = reversePathIntegratedBody
+                bodyArea[player] = reversePathIntegratedBodyArea
+            }
+
             bodyUpdates[player] = body[player]!!.toList()
         }
 
