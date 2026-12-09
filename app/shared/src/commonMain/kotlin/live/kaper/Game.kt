@@ -143,8 +143,8 @@ fun Game(viewModel: GameViewModel) {
             val boardRadius = viewModel.boardRadius ?: return@LaunchedEffect
             val body = viewModel.body[selfUuid] ?: return@LaunchedEffect
 
-            val area = calculatePolygonArea(body) / 500
-            val totalArea = 2 * PI * boardRadius
+            val area = calculatePolygonArea(body)
+            val totalArea = PI * boardRadius * boardRadius
 
             areaCovered = ((area / totalArea) * 100).roundToInt()
         }
