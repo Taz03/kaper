@@ -268,7 +268,8 @@ class Game {
             val sleepNs = nextTickTime - System.nanoTime()
 
             if (sleepNs > 0) delay(sleepNs.nanoseconds)
-            else if (sleepNs < -nsPerTick * 5) nextTickTime = System.nanoTime() // Reset clock if server fell more than 5 ticks behind
+            else if (sleepNs < -nsPerTick * 5) nextTickTime =
+                System.nanoTime() // Reset clock if server fell more than 5 ticks behind
         }
     }.apply {
         invokeOnCompletion { (dispatcher as? CloseableCoroutineDispatcher)?.close() }
@@ -345,8 +346,8 @@ class Game {
             val oldPlayerPosition = oldPositions[player] ?: continue
             val currentPlayerPosition = position[player] ?: continue
 
-            livePath.mapValues { (uuid, livePathOffsets) -> livePathOffsets.dropLast(if (uuid == player) 5 else 0) } // Create a copy
-                .mapValues { (_, livePathOffsets) -> livePathOffsets.filter { oldPlayerPosition.distanceTo(it) <= SPEED * 5 } } // Only keep the part of the path which can be reached
+            livePath.mapValues { (uuid, livePathOffsets) -> livePathOffsets.dropLast(if (uuid == player) 2 else 0) } // Create a copy
+                .mapValues { (_, livePathOffsets) -> livePathOffsets.filter { it.x in oldPlayerPosition.x `+-` SPEED * 2 && it.y in oldPlayerPosition.y `+-` SPEED * 2 } } // Only keep the part of the path which can be reached
                 .filterValues { it.size >= 2 } // Filter any empty lists
                 .forEach { (uuid, offsets) ->
                     for (i in 0 until offsets.size - 1) if (
@@ -461,6 +462,9 @@ class Game {
 
         val distanceFromCenter = hypot(nextX, nextY)
         val scale = BOARD_RADIUS / distanceFromCenter
-        position[player] = if (distanceFromCenter > BOARD_RADIUS) Offset(nextX * scale, nextY * scale) else Offset(nextX, nextY)
+        position[player] =
+            if (distanceFromCenter > BOARD_RADIUS) Offset(nextX * scale, nextY * scale) else Offset(nextX, nextY)
     }
 }
+
+infix fun Float.`+-`(delta: Float): ClosedFloatingPointRange<Float> = (this - delta)..(this + delta)
